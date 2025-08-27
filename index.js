@@ -24,7 +24,32 @@ app.get("/api/hello", function (req, res) {
   res.json({greeting: 'hello API'});
 });
 
+// /api/:date? endpoint
+app.get("/api/:date?", (req, res) => {
+  const { date: dateParam } = req.params;
 
+  if (!dateParam) {
+    const now = new Date();
+    return res.json({
+      unix: now.getTime(),
+      utc: now.toUTCString(),
+    });
+  }
+
+  const isUnixMs = /^-?\d+$/.test(dateParam);
+  const date = isUnixMs ? new Date(parseInt(dateParam, 10)) : new Date(dateParam);
+
+  // Validate
+  if (isNaN(date.getTime())) {
+    return res.json({ error: "Invalid Date" });
+  }
+
+  // Valid date
+  return res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString(),
+  });
+});
 
 // Listen on port set in environment variable or default to 3000
 var listener = app.listen(process.env.PORT || 3000, function () {
